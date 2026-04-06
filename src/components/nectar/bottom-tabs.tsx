@@ -6,8 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { nectarColors, nectarFonts } from '@/constants/nectar-theme';
 
+// 1. Thêm các tab mới vào đây để nhận diện màu sắc
 type BottomTabsProps = {
-  activeTab: 'shop' | 'explore';
+  activeTab: 'shop' | 'explore' | 'cart' | 'favourite' | 'account';
 };
 
 export default function BottomTabs({ activeTab }: BottomTabsProps) {
@@ -35,17 +36,27 @@ export default function BottomTabs({ activeTab }: BottomTabsProps) {
           <Text style={[styles.label, activeTab === 'explore' && styles.activeLabel]}>Explore</Text>
         </Pressable>
 
-        <View style={styles.tabItem}>
-          <MaterialCommunityIcons name="cart-outline" size={22} color={nectarColors.text} />
-          <Text style={styles.label}>Cart</Text>
-        </View>
+        {/* 2. Đã đổi thành Pressable và thêm link tới /cart */}
+        <Pressable style={styles.tabItem} onPress={() => router.replace('/cart')}>
+          <MaterialCommunityIcons 
+            name="cart-outline" 
+            size={22} 
+            color={activeTab === 'cart' ? nectarColors.primary : nectarColors.text} 
+          />
+          <Text style={[styles.label, activeTab === 'cart' && styles.activeLabel]}>Cart</Text>
+        </Pressable>
 
-        <View style={styles.tabItem}>
-          <Ionicons name="heart-outline" size={22} color={nectarColors.text} />
-          <Text style={styles.label}>Favourite</Text>
-        </View>
+        {/* 3. Đã đổi thành Pressable và thêm link tới /favourite */}
+        <Pressable style={styles.tabItem} onPress={() => router.replace('/favourite')}>
+          <Ionicons 
+            name="heart-outline" 
+            size={22} 
+            color={activeTab === 'favourite' ? nectarColors.primary : nectarColors.text} 
+          />
+          <Text style={[styles.label, activeTab === 'favourite' && styles.activeLabel]}>Favourite</Text>
+        </Pressable>
 
-        <View style={styles.tabItem}>
+         <View style={styles.tabItem}>
           <Ionicons name="person-outline" size={22} color={nectarColors.text} />
           <Text style={styles.label}>Account</Text>
         </View>
