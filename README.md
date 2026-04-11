@@ -169,7 +169,15 @@ Sau khi đăng nhập thành công, app sẽ lưu session vào AsyncStorage.
 
 ### 1. AsyncStorage hoạt động như thế nào?
 
-AsyncStorage là kho lưu trữ key-value bất đồng bộ trên thiết bị. App gọi `AsyncStorage.setItem(key, value)` để lưu chuỗi, `getItem(key)` để đọc lại, `removeItem(key)` hoặc `multiRemove()` để xóa. Vì AsyncStorage chỉ lưu string, object/array cần đổi sang JSON bằng `JSON.stringify` khi lưu và `JSON.parse` khi đọc.
+AsyncStorage là một hệ thống lưu trữ dữ liệu cục bộ (local storage) trên thiết bị điện thoại, hoạt động theo mô hình Key-Value (Khóa - Giá trị). Nó tương tự như localStorage trên trình duyệt web.
+
+Cơ chế hoạt động cốt lõi:
+
+Bất đồng bộ (Asynchronous): Quá trình đọc/ghi dữ liệu vào bộ nhớ vật lý cần thời gian. Vì vậy, các hàm của nó luôn trả về một Promise. Bạn phải dùng async/await để chờ nó xử lý xong, giúp giao diện (UI) không bị đơ/nghẽn trong lúc đang lưu file.
+
+Chỉ nhận chuỗi (String): AsyncStorage không hiểu các kiểu dữ liệu phức tạp của JavaScript như Object hay Array. Mọi thứ trước khi cất vào kho phải được ép thành chuỗi bằng JSON.stringify() và khi lấy ra phải dịch ngược lại bằng JSON.parse().
+
+Lưu trữ vĩnh viễn (Persistent): Dữ liệu được ghi vào bộ nhớ (như ổ cứng). Nó tồn tại độc lập với vòng đời của ứng dụng. Bạn tắt app, khởi động lại máy, dữ liệu vẫn ở đó (chỉ mất đi khi gọi hàm xóa, hoặc người dùng gỡ cài đặt/xóa dữ liệu app trong cài đặt điện thoại).
 
 ### 2. Vì sao dùng AsyncStorage thay vì biến state?
 
