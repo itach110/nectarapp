@@ -17,7 +17,13 @@ import {
 } from 'react-native';
 import { Feather, FontAwesome, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { STUDENT_PROFILE } from '../services/storageService';
+
+// ĐÃ THÊM BIẾN NÀY VÀO TRỰC TIẾP ĐỂ KHÔNG BỊ CRASH
+const STUDENT_PROFILE = {
+  name: 'Nguyen Quoc Chi',
+  studentId: '23810310390',
+  email: '23810310390@student.com',
+};
 
 const SCREENS = {
   splash: 'splash',
@@ -1506,4 +1512,3 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 });
-

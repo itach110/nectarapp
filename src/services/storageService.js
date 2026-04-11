@@ -1,185 +1,159 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CryptoJS from 'crypto-js';
 
-export const STUDENT_PROFILE = {
-  name: 'Nguyen Quoc Chi',
-  studentId: '23810310390',
-  email: '23810310390@student.nectar.app',
+// 1. Đổi tên các hằng số
+const MY_INFO = {
+  fullName: 'Nguyen Quoc Chi',
+  id: '23810310390',
+  mail: '23810310390@student.com',
 };
 
-export const STORAGE_KEYS = {
-  authSession: '@nectar_app/auth_session',
-  cartItems: '@nectar_app/cart_items',
-  orders: '@nectar_app/orders',
+const DB_KEYS = {
+  session: '@local_auth_session',
+  cart: '@local_cart_data',
+  history: '@local_order_history',
 };
 
-const LOGIN_EXPIRES_IN_MS = 7 * 24 * 60 * 60 * 1000;
-const AES_ENCRYPTION_PREFIX = 'aes:v2:';
-const LEGACY_ENCRYPTION_PREFIX = 'enc:v1:';
-const STORAGE_SECRET = 'NectarApp-23810310390-LocalStorage';
-const AES_KEY = CryptoJS.SHA256(STORAGE_SECRET);
-const AES_IV = CryptoJS.enc.Hex.parse(CryptoJS.SHA256(`${STORAGE_SECRET}:iv`).toString().slice(0, 32));
+const TIMEOUT_7_DAYS = 7 * 24 * 60 * 60 * 1000;
+const PREFIX_V2 = 'lock_v2:';
+const PREFIX_V1 = 'enc:v1:'; // Giữ lại để backup nếu cần
+const SECRET_KEY = 'NectarApp-23810310390-LocalStorage';
 
-function decryptLegacyJsonString(storedValue) {
-  const encryptedValue = storedValue.slice(LEGACY_ENCRYPTION_PREFIX.length);
-  let jsonValue = '';
+// Setup AES
+const HashKey = CryptoJS.SHA256(SECRET_KEY);
+const HashIV = CryptoJS.enc.Hex.parse(CryptoJS.SHA256(`${SECRET_KEY}:iv`).toString().slice(0, 32));
 
-  for (let index = 0; index < encryptedValue.length; index += 4) {
-    const encryptedCode = Number.parseInt(encryptedValue.slice(index, index + 4), 16);
-    const keyCode = STORAGE_SECRET.charCodeAt((index / 4) % STORAGE_SECRET.length);
-    jsonValue += String.fromCharCode(encryptedCode ^ keyCode);
-  }
-
-  return jsonValue;
-}
-
-function encryptJsonString(jsonValue) {
-  const encryptor = CryptoJS.algo.AES.createEncryptor(AES_KEY, {
-    iv: AES_IV,
-    mode: CryptoJS.mode.CBC,
-    padding: CryptoJS.pad.Pkcs7,
-  });
-  const encryptedValue = encryptor.finalize(CryptoJS.enc.Utf8.parse(jsonValue));
-
-  return `${AES_ENCRYPTION_PREFIX}${CryptoJS.enc.Base64.stringify(encryptedValue)}`;
-}
-
-function decryptJsonString(storedValue) {
-  if (storedValue.startsWith(LEGACY_ENCRYPTION_PREFIX)) {
-    return decryptLegacyJsonString(storedValue);
-  }
-
-  if (!storedValue.startsWith(AES_ENCRYPTION_PREFIX)) {
-    return storedValue;
-  }
-
-  const encryptedValue = storedValue.slice(AES_ENCRYPTION_PREFIX.length);
-  const decryptor = CryptoJS.algo.AES.createDecryptor(AES_KEY, {
-    iv: AES_IV,
-    mode: CryptoJS.mode.CBC,
-    padding: CryptoJS.pad.Pkcs7,
-  });
-  const decryptedValue = decryptor.finalize(CryptoJS.enc.Base64.parse(encryptedValue));
-  const jsonValue = decryptedValue.toString(CryptoJS.enc.Utf8);
-
-  if (!jsonValue) {
-    throw new Error('Unable to decrypt stored value');
-  }
-
-  return jsonValue;
-}
-
-async function readJson(key, fallbackValue) {
-  try {
-    const storedValue = await AsyncStorage.getItem(key);
-
-    if (storedValue == null) {
-      return fallbackValue;
+// 2. Gom các hàm xử lý mã hóa vào 1 object nội bộ (Private methods)
+const CryptoHelper = {
+  decryptOldVersion: (text) => {
+    const data = text.slice(PREFIX_V1.length);
+    let result = '';
+    for (let i = 0; i < data.length; i += 4) {
+      const code = Number.parseInt(data.slice(i, i + 4), 16);
+      const keyChar = SECRET_KEY.charCodeAt((i / 4) % SECRET_KEY.length);
+      result += String.fromCharCode(code ^ keyChar);
     }
+    return result;
+  },
 
-    const jsonValue = decryptJsonString(storedValue);
-    return jsonValue != null ? JSON.parse(jsonValue) : fallbackValue;
-  } catch (error) {
-    console.error(`Error reading ${key}`, error);
-    return fallbackValue;
+  encodeData: (rawData) => {
+    const encryptor = CryptoJS.algo.AES.createEncryptor(HashKey, {
+      iv: HashIV,
+      mode: CryptoJS.mode.CBC,
+      padding: CryptoJS.pad.Pkcs7,
+    });
+    const encrypted = encryptor.finalize(CryptoJS.enc.Utf8.parse(rawData));
+    return `${PREFIX_V2}${CryptoJS.enc.Base64.stringify(encrypted)}`;
+  },
+
+  decodeData: (encryptedString) => {
+    if (encryptedString.startsWith(PREFIX_V1)) return CryptoHelper.decryptOldVersion(encryptedString);
+    if (!encryptedString.startsWith(PREFIX_V2)) return encryptedString;
+
+    const rawEncrypted = encryptedString.slice(PREFIX_V2.length);
+    const decryptor = CryptoJS.algo.AES.createDecryptor(HashKey, {
+      iv: HashIV,
+      mode: CryptoJS.mode.CBC,
+      padding: CryptoJS.pad.Pkcs7,
+    });
+    
+    const decrypted = decryptor.finalize(CryptoJS.enc.Base64.parse(rawEncrypted));
+    const finalString = decrypted.toString(CryptoJS.enc.Utf8);
+    
+    if (!finalString) throw new Error('Decryption failed');
+    return finalString;
   }
-}
+};
 
-async function writeJson(key, value) {
-  try {
-    const jsonValue = JSON.stringify(value);
-    await AsyncStorage.setItem(key, encryptJsonString(jsonValue));
-    return value;
-  } catch (error) {
-    console.error(`Error saving ${key}`, error);
-    return null;
-  }
-}
+// 3. Gom các tính năng chính thành 1 Service duy nhất để Export
+export const AppStorage = {
+  // --- HÀM LÕI (CORE) ---
+  _read: async (key, defaultVal) => {
+    try {
+      const data = await AsyncStorage.getItem(key);
+      if (!data) return defaultVal;
+      const decoded = CryptoHelper.decodeData(data);
+      return decoded ? JSON.parse(decoded) : defaultVal;
+    } catch (err) {
+      console.log(`[Storage Read Error] ${key}:`, err);
+      return defaultVal;
+    }
+  },
 
-export async function getAuthSession() {
-  const session = await readJson(STORAGE_KEYS.authSession, null);
-
-  try {
-    if (!session?.token || !session?.expiresAt) {
+  _write: async (key, payload) => {
+    try {
+      const stringified = JSON.stringify(payload);
+      await AsyncStorage.setItem(key, CryptoHelper.encodeData(stringified));
+      return payload;
+    } catch (err) {
+      console.log(`[Storage Write Error] ${key}:`, err);
       return null;
     }
+  },
 
-    if (new Date(session.expiresAt).getTime() <= Date.now()) {
-      await clearAuthSession();
+  // --- AUTHENTICATION ---
+  getSession: async () => {
+    const currentSession = await AppStorage._read(DB_KEYS.session, null);
+    try {
+      if (!currentSession?.token || !currentSession?.expiresAt) return null;
+      
+      if (new Date(currentSession.expiresAt).getTime() <= Date.now()) {
+        await AppStorage.removeSession();
+        return null;
+      }
+      return currentSession;
+    } catch (e) {
+      await AppStorage.removeSession();
       return null;
     }
+  },
 
-    return session;
-  } catch (error) {
-    console.error('Error validating auth session', error);
-    await clearAuthSession();
-    return null;
+  saveSession: async (userInfo = {}) => {
+    const timestamp = new Date();
+    const newSession = {
+      token: `auth-${timestamp.getTime()}`,
+      user: {
+        name: userInfo.name?.trim() || MY_INFO.fullName,
+        studentId: userInfo.studentId || MY_INFO.id,
+        email: userInfo.email?.trim() || MY_INFO.mail,
+      },
+      createdAt: timestamp.toISOString(),
+      expiresAt: new Date(timestamp.getTime() + TIMEOUT_7_DAYS).toISOString(),
+    };
+    return AppStorage._write(DB_KEYS.session, newSession);
+  },
+
+  removeSession: async () => {
+    await AsyncStorage.removeItem(DB_KEYS.session);
+  },
+
+  // --- CART ---
+  getCart: async () => {
+    const cart = await AppStorage._read(DB_KEYS.cart, []);
+    return Array.isArray(cart) ? cart : [];
+  },
+
+  updateCart: async (cartArray = []) => {
+    return AppStorage._write(DB_KEYS.cart, Array.isArray(cartArray) ? cartArray : []);
+  },
+
+  // --- ORDERS ---
+  getOrderHistory: async () => {
+    const orderList = await AppStorage._read(DB_KEYS.history, []);
+    return Array.isArray(orderList) ? orderList : [];
+  },
+
+  addOrder: async (newOrder) => {
+    try {
+      const history = await AppStorage.getOrderHistory();
+      return AppStorage._write(DB_KEYS.history, [newOrder, ...history]);
+    } catch (e) {
+      return null;
+    }
+  },
+
+  // --- UTILS ---
+  wipeAllData: async () => {
+    await AsyncStorage.multiRemove(Object.values(DB_KEYS));
   }
-}
-
-export async function saveAuthSession(credentials = {}) {
-  const now = new Date();
-  const session = {
-    token: `nectar-${now.getTime()}`,
-    user: {
-      name: credentials.name?.trim() || STUDENT_PROFILE.name,
-      studentId: credentials.studentId || STUDENT_PROFILE.studentId,
-      email: credentials.email?.trim() || STUDENT_PROFILE.email,
-    },
-    createdAt: now.toISOString(),
-    expiresAt: new Date(now.getTime() + LOGIN_EXPIRES_IN_MS).toISOString(),
-  };
-
-  return writeJson(STORAGE_KEYS.authSession, session);
-}
-
-export async function clearAuthSession() {
-  try {
-    await AsyncStorage.removeItem(STORAGE_KEYS.authSession);
-  } catch (error) {
-    console.error('Error clearing auth session', error);
-  }
-}
-
-export async function getCartItems() {
-  const items = await readJson(STORAGE_KEYS.cartItems, []);
-  return Array.isArray(items) ? items : [];
-}
-
-export async function saveCartItems(items = []) {
-  const safeItems = Array.isArray(items) ? items : [];
-  return writeJson(STORAGE_KEYS.cartItems, safeItems);
-}
-
-export async function getOrders() {
-  const orders = await readJson(STORAGE_KEYS.orders, []);
-  return Array.isArray(orders) ? orders : [];
-}
-
-export async function saveOrders(orders = []) {
-  const safeOrders = Array.isArray(orders) ? orders : [];
-  return writeJson(STORAGE_KEYS.orders, safeOrders);
-}
-
-export async function appendOrder(order) {
-  try {
-    const currentOrders = await getOrders();
-    const nextOrders = [order, ...currentOrders];
-    return saveOrders(nextOrders);
-  } catch (error) {
-    console.error('Error appending order', error);
-    return null;
-  }
-}
-
-export async function clearAllStoredData() {
-  try {
-    await AsyncStorage.multiRemove([
-      STORAGE_KEYS.authSession,
-      STORAGE_KEYS.cartItems,
-      STORAGE_KEYS.orders,
-    ]);
-  } catch (error) {
-    console.error('Error clearing app storage', error);
-  }
-}
+};

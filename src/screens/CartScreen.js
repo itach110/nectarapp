@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Image,
   Pressable,
@@ -12,6 +12,9 @@ import { Ionicons } from '@expo/vector-icons';
 import PhoneStatusBar from '../components/PhoneStatusBar';
 import { getImageSource, nectarTheme } from '../data/nectarData';
 import { scale } from '../utils/layout';
+
+// Import Hook giỏ hàng mới
+import { useAppStore } from '../hooks/useStorage';
 
 function QuantityControl({ quantity, onDecrease, onIncrease }) {
   return (
@@ -47,22 +50,23 @@ function CartRow({ item, onDecrease, onIncrease, onRemove }) {
         </View>
 
         <View style={styles.foot}>
-          <QuantityControl quantity={item.quantity} onDecrease={onDecrease} onIncrease={onIncrease} />
-          <Text style={styles.price}>${item.price.toFixed(2)}</Text>
+          <QuantityControl quantity={item.qty || item.quantity || 1} onDecrease={onDecrease} onIncrease={onIncrease} />
+          <Text style={styles.price}>${(item.price * (item.qty || item.quantity || 1)).toFixed(2)}</Text>
         </View>
       </View>
     </View>
   );
 }
 
-export default function CartScreen({
-  items,
-  total,
-  onDecrease,
-  onIncrease,
-  onRemove,
-  onCheckout,
-}) {
+export default function CartScreen({ onCheckout }) {
+  // Lấy dữ liệu và hàm xử lý trực tiếp từ Global Store (Context)
+  const { shoppingCart, modifyItemCount, dropFromCart } = useAppStore();
+
+  // Tự tính tổng tiền ngay trong component này luôn
+  const totalAmount = useMemo(() => {
+    return shoppingCart.reduce((acc, item) => acc + (item.price * (item.qty || item.quantity || 1)), 0);
+  }, [shoppingCart]);
+
   return (
     <View style={styles.screen}>
       <PhoneStatusBar />
@@ -75,24 +79,41 @@ export default function CartScreen({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {items.map((item) => (
-          <View key={item.id}>
-            <CartRow
-              item={item}
-              onDecrease={() => onDecrease(item.id)}
-              onIncrease={() => onIncrease(item.id)}
-              onRemove={() => onRemove(item.id)}
-            />
-            <View style={styles.divider} />
-          </View>
-        ))}
+        {shoppingCart.length === 0 ? (
+           <Text style={{textAlign: 'center', marginTop: 50, color: '#8C8C8C', fontSize: 18}}>Giỏ hàng đang trống!</Text>
+        ) : (
+          shoppingCart.map((item) => {
+            const currentQty = item.qty || item.quantity || 1;
+            return (
+              <View key={item.id}>
+                <CartRow
+                  item={item}
+                  onDecrease={() => {
+                    if (currentQty <= 1) {
+                       dropFromCart(item.id);
+                    } else {
+                       modifyItemCount(item.id, currentQty - 1);
+                    }
+                  }}
+                  onIncrease={() => modifyItemCount(item.id, currentQty + 1)}
+                  onRemove={() => dropFromCart(item.id)}
+                />
+                <View style={styles.divider} />
+              </View>
+            )
+          })
+        )}
       </ScrollView>
 
       <View style={styles.footer}>
-        <Pressable style={styles.checkoutButton} onPress={onCheckout}>
+        <Pressable 
+          style={[styles.checkoutButton, shoppingCart.length === 0 && {backgroundColor: '#ccc'}]} 
+          onPress={shoppingCart.length === 0 ? null : onCheckout} // Nếu rỗng thì ko cho bấm
+          disabled={shoppingCart.length === 0}
+        >
           <Text style={styles.checkoutLabel}>Go to Checkout</Text>
-          <View style={styles.checkoutTotalBadge}>
-            <Text style={styles.checkoutTotalText}>${total.toFixed(2)}</Text>
+          <View style={[styles.checkoutTotalBadge, shoppingCart.length === 0 && {backgroundColor: '#999'}]}>
+            <Text style={styles.checkoutTotalText}>${totalAmount.toFixed(2)}</Text>
           </View>
         </Pressable>
       </View>
@@ -100,6 +121,7 @@ export default function CartScreen({
   );
 }
 
+// GIỮ NGUYÊN TOÀN BỘ PHẦN STYLES.CREATE...
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
