@@ -3,78 +3,82 @@
 Họ tên: Nguyễn Quốc Chí
 MSSV: 23810310390
 
-** Mô tả
+1. Chức năng đã hoàn thiện
+Xác thực tài khoản (Auth):
 
-Ứng dụng Nectar App được hoàn thiện phần lưu trữ dữ liệu cục bộ bằng `@react-native-async-storage/async-storage` trên UI Nectar App đã có sẵn.
+Có màn hình hiển thị thông tin sinh viên phục vụ quay video demo.
 
-- Chức năng bắt buộc đã hoàn thiện
+Kiểm tra tài khoản hợp lệ. Lưu session (email, tên, MSSV, thời gian) khi Login/Sign Up thành công.
 
-**1. Xác thực và lưu đăng nhập**
+Tự động đăng nhập (Auto-login) nếu mở lại app khi session còn hạn. Đăng xuất sẽ xóa sạch dữ liệu phiên.
 
-- Login kiểm tra tài khoản demo trước khi cho vào app; nhập sai sẽ hiện thông báo `Login failed`.
-- Khi login hoặc sign up thành công, app lưu auth session vào AsyncStorage, gồm email, tên sinh viên, MSSV, thời gian đăng nhập và thời hạn session.
-- Khi mở lại app, `App.js` tự đọc auth session từ AsyncStorage để auto login nếu session còn hạn.
-- Logout gọi hàm xóa dữ liệu local liên quan và quay về màn hình login.
-- Có màn hình thông tin sinh viên trước Welcome để hiển thị rõ họ tên và MSSV khi quay video demo.
+Quản lý Giỏ hàng (Cart):
 
-**2. Giỏ hàng**
-- Có chức năng thêm sản phẩm vào giỏ từ Home, Search, Category, Product Detail.
-- Giỏ hàng được lưu vào AsyncStorage sau mỗi lần thêm sản phẩm, tăng số lượng, giảm số lượng hoặc xóa item.
-- Khi kill app/reload app rồi mở lại, app tự đọc giỏ hàng từ AsyncStorage nên dữ liệu vẫn còn.
-- Màn Cart có đầy đủ chức năng tăng/giảm số lượng, xóa item và hiển thị tổng tiền để checkout.
-**3. Đơn hàng**
-- Khi checkout và bấm `Place Order`, app tạo đơn hàng mới và lưu vào AsyncStorage.
-- Mỗi đơn hàng lưu đầy đủ danh sách sản phẩm, số lượng, tổng tiền và thời gian đặt hàng.
-- Màn Account có mục `Orders` để xem danh sách đơn hàng đã lưu.
-- Sau khi kill app/reload app, danh sách đơn hàng vẫn còn vì được đọc lại từ AsyncStorage.
+Thêm sản phẩm từ các trang Home, Search, Category, Product Detail.
 
-** Yêu cầu kỹ thuật đã đáp ứng
-- Sử dụng đúng thư viện `@react-native-async-storage/async-storage`.
-- Có file riêng `src/services/storageService.js` để gom các hàm đọc/ghi/xóa dữ liệu local.
-- Các thao tác với storage dùng `async/await` và có `try/catch` để xử lý lỗi.
-- Dữ liệu object/array được lưu dạng JSON bằng `JSON.stringify` và đọc lại bằng `JSON.parse`.
-- `App.js` bootstrap dữ liệu login, cart và orders khi app khởi động.
-- Có custom hook `src/hooks/useStorage.js` để gom logic load/save storage, quản lý loading và cập nhật state.
-- Phần cộng điểm đã làm
-- Mã hóa dữ liệu JSON bằng AES với `crypto-js` trước khi lưu vào AsyncStorage và giải mã khi đọc lại.
-- Login session tự động hết hạn sau 7 ngày.
-- Có màn loading khi app khởi động và đọc dữ liệu local.
-- Có custom hook `useStorage`.
-- README có đủ họ tên, MSSV, mô tả chức năng, hướng dẫn chạy app và 9 ảnh minh chứng.
-** Cách chạy app
-Yêu cầu máy đã cài Node.js, npm và Expo Go nếu chạy bằng điện thoại thật.
+Tăng/giảm số lượng, xóa item và hiển thị tổng tiền ngay trong màn Cart.
 
+Dữ liệu giỏ hàng lưu vào ổ cứng, không bị mất khi kill app/reload.
+
+Quản lý Đơn hàng (Orders):
+
+Bấm Place Order tự động lưu đơn hàng (thông tin sản phẩm, tổng tiền, thời gian đặt) vào storage.
+
+Xem lại lịch sử mua hàng vĩnh viễn tại màn hình Account -> Orders.
+
+2. Kỹ thuật & Yêu cầu nâng cao (Điểm cộng)
+Kỹ thuật bắt buộc:
+
+Dùng đúng thư viện @react-native-async-storage/async-storage.
+
+Xử lý bất đồng bộ chuẩn mực với async/await và try/catch.
+
+Ép kiểu dữ liệu qua JSON.stringify và JSON.parse.
+
+Tiêu chí cộng điểm đã hoàn thành:
+
+Bảo mật: Mã hóa toàn bộ dữ liệu bằng AES (crypto-js) trước khi lưu xuống AsyncStorage.
+
+Kiến trúc: Phân tách logic rõ ràng với file service riêng (storageService.js) và Custom Hook + Context API (useStorage.js) để đồng bộ state toàn cục.
+
+UX/UI: Session tự động hết hạn sau 7 ngày. Có màn hình Loading chuyên nghiệp chờ đọc/giải mã dữ liệu khi khởi động.
+
+3. Hướng dẫn cài đặt & Chạy App
+Yêu cầu hệ thống đã cài Node.js, npm.
+
+Bash
 cd Nectar-App
 npm install
 npm start
-Sau khi chạy `npm start`, terminal sẽ hiện QR code:
-- Chạy trên điện thoại thật: mở app Expo Go và quét QR code.
-- Chạy trên Android emulator: nhấn phím `a` trong terminal hoặc dùng lệnh `npm run android`.
-- Chạy trên web để test nhanh: nhấn phím `w` trong terminal hoặc dùng lệnh `npm run web`.
+Cách chạy trên thiết bị:
 
+Điện thoại thật: Quét mã QR hiện ra bằng app Expo Go.
 
-Nếu Metro/Expo bị cache giao diện cũ, có thể chạy lại bằng:
-npx expo start
+Android Emulator: Bấm phím a trong terminal.
 
-** Tài khoản demo
+Trình duyệt Web: Bấm phím w trong terminal.
+(Lưu ý: Chạy lệnh npx expo start -c nếu cần xóa bộ nhớ đệm/cache).
 
-Dùng tài khoản sau để test login:
+4. Tài khoản Demo
+Email: 23810310390@student.com
 
-- Email: `23810310390@student.com`
-- Password: `12345678`
+Password: 12345678
+(Bạn có thể tự tạo tài khoản mới qua tính năng Sign Up, app sẽ tự động lưu session mới).
 
-Có thể đăng ký tài khoản mới bằng màn hình Sign Up; sau khi Sign Up thành công app sẽ lưu session vào AsyncStorage.
+5. Cấu trúc Code trọng tâm
+src/services/storageService.js: Chịu trách nhiệm giao tiếp ổ cứng (đọc, ghi, mã hóa AES).
 
-** Cấu trúc code quan trọng
+src/hooks/useStorage.js: Custom hook (bộ não) quản lý state, loading và bootstrap dữ liệu.
 
-- `src/services/storageService.js`: gom các hàm đọc/ghi AsyncStorage bằng `async/await`, `try/catch`, `JSON.stringify`, `JSON.parse`, có mã hóa AES trước khi `setItem`.
-- `src/hooks/useStorage.js`: custom hook quản lý state, loading, load/save dữ liệu từ storage.
-- `App.js`: bootstrap login/cart/orders từ AsyncStorage, xử lý login, logout, giỏ hàng và checkout.
-- `src/screens/LoginScreen.js`: auth flow gồm Splash, Onboarding, Sign in, Number, Verification, Select Location, Login, Sign Up.
-- `src/screens/CartScreen.js`: tăng/giảm/xóa item trong giỏ hàng.
-- `src/screens/OrdersScreen.js`: hiển thị danh sách đơn hàng đã lưu.
-- `src/screens/AccountScreen.js`: nút Orders và Logout.
+App.js: Bọc logic Provider, xử lý điều hướng thông minh (Auth Flow vs Main App).
 
+src/screens/...:
+
+LoginScreen.js: Flow đăng nhập đa màn hình.
+
+CartScreen.js: Giao diện và logic giỏ hàng.
+
+AccountScreen.js & OrdersScreen.js: Thông tin tài khoản và lịch sử đơn.
 ** Ảnh demo AsyncStorage
 
 Đã đặt đủ 9 ảnh minh chứng trong thư mục `screenshots/asyncstorage/`:
