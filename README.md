@@ -83,7 +83,7 @@ npx expo start -c
 Dùng tài khoản sau để test login:
 
 - Email: `23810310390@student.nectar.app`
-- Password: `123456`
+- Password: `12345678`
 
 Có thể đăng ký tài khoản mới bằng màn hình Sign Up; sau khi Sign Up thành công app sẽ lưu session vào AsyncStorage.
 
@@ -103,51 +103,51 @@ Có thể đăng ký tài khoản mới bằng màn hình Sign Up; sau khi Sign 
 
 | STT | Tên file | Nội dung |
 | --- | --- | --- |
-| 1 | `23810310390_01_login.png` | Login thành công |
-| 2 | `23810310390_02_autologin.png` | Tắt app, mở lại vẫn login |
-| 3 | `23810310390_03_logout.png` | Logout quay về login screen |
-| 4 | `23810310390_04_cart_add.png` | Thêm sản phẩm vào giỏ |
-| 5 | `23810310390_05_cart_reload.png` | Tắt app, mở lại giỏ vẫn còn |
-| 6 | `23810310390_06_cart_quantity.png` | Thay đổi số lượng |
-| 7 | `23810310390_07_checkout_success.png` | Đặt hàng thành công |
-| 8 | `23810310390_08_orders_list.png` | Danh sách đơn hàng |
-| 9 | `23810310390_09_orders_reload.png` | Reload app vẫn còn đơn hàng |
+| 1 | `23810310390_01_login.jpg` | Login thành công |
+| 2 | `23810310390_02_autologin.jpg` | Tắt app, mở lại vẫn login |
+| 3 | `23810310390_03_logout.jpg` | Logout quay về login screen |
+| 4 | `23810310390_04_cart_add.jpg` | Thêm sản phẩm vào giỏ |
+| 5 | `23810310390_05_cart_reload.jpg` | Tắt app, mở lại giỏ vẫn còn |
+| 6 | `23810310390_06_cart_quantity.jpg` | Thay đổi số lượng |
+| 7 | `23810310390_07_checkout_success.jpg` | Đặt hàng thành công |
+| 8 | `23810310390_08_orders_list.jpg` | Danh sách đơn hàng |
+| 9 | `23810310390_09_orders_reload.jpg` | Reload app vẫn còn đơn hàng |
 
 ### Minh chứng 1: Login thành công
 
-![Login thành công](./screennpshots/asyncstorage/23810310390_01_login.png)
+![Login thành công](./screennpshots/asyncstorage/23810310390_01_login.jpg)
 
 ### Minh chứng 2: Tắt app, mở lại vẫn login
 
-![Auto login](./screenshots/asyncstorage/23810310390_02_autologin.png)
+![Auto login](./screenshots/asyncstorage/23810310390_02_autologin.jpg)
 
 ### Minh chứng 3: Logout quay về login screen
 
-![Logout](./screenshots/asyncstorage/23810310390_03_logout.png)
+![Logout](./screenshots/asyncstorage/23810310390_03_logout.jpg)
 
 ### Minh chứng 4: Thêm sản phẩm vào giỏ
 
-![Thêm sản phẩm vào giỏ](./screenshots/asyncstorage/23810310390_04_cart_add.png)
+![Thêm sản phẩm vào giỏ](./screenshots/asyncstorage/23810310390_04_cart_add.jpg)
 
 ### Minh chứng 5: Tắt app, mở lại giỏ vẫn còn
 
-![Reload giỏ hàng](./screenshots/asyncstorage/23810310390_05_cart_reload.png)
+![Reload giỏ hàng](./screenshots/asyncstorage/23810310390_05_cart_reload.jpg)
 
 ### Minh chứng 6: Thay đổi số lượng
 
-![Thay đổi số lượng](./screenshots/asyncstorage/23810310390_06_cart_quantity.png)
+![Thay đổi số lượng](./screenshots/asyncstorage/23810310390_06_cart_quantity.jpg)
 
 ### Minh chứng 7: Đặt hàng thành công
 
-![Đặt hàng thành công](./screenshots/asyncstorage/23810310390_07_checkout_success.png)
+![Đặt hàng thành công](./screenshots/asyncstorage/23810310390_07_checkout_success.jpg)
 
 ### Minh chứng 8: Danh sách đơn hàng
 
-![Danh sách đơn hàng](./screenshots/asyncstorage/23810310390_08_orders_list.png)
+![Danh sách đơn hàng](./screenshots/asyncstorage/23810310390_08_order_list.jpg)
 
 ### Minh chứng 9: Reload app vẫn còn đơn hàng
 
-![Reload đơn hàng](./screenshots/asyncstorage/23810310390_09_orders_reload.png)
+![Reload đơn hàng](./screenshots/asyncstorage/23810310390_09_orders_reload.jpg)
 
 ## Video demo
 
@@ -155,7 +155,7 @@ Video demo: [screenshots/video/video.mp4](./screenshots/video/video.mp4)
 
 Đây là bài của em, em tên Nguyễn Quốc Chí, MSSV 23810310390.
 
-Do em quay demo trực tiếp trên iPhone nên khi nhập mật khẩu, iPhone không hiển thị rõ phần mật khẩu vì lý do bảo mật. Em sẽ nhập tài khoản demo theo README:
+README:
 Email là 23810310390@student.nectar.app
 Password là 12345678.
 
